@@ -1,0 +1,59 @@
+{
+  "video": {
+    "input_path": "input.mp4",
+    "output_fps": 30,
+    "standard_width": 960,
+    "standard_height": 960
+  },
+  "model": {
+    "path": "models/yolo11x.pt",
+    "conf_threshold": 0.2,
+    "iou_threshold": 0.7,
+    "tracker": "bytetrack.yaml",
+    "max_detections": 50
+  },
+  "tracking": {
+    "max_missing_frames": 60,
+    "person_iou_overlap_threshold": 0.5,
+    "motorcycle_iou_overlap_threshold": 0.5,
+    "duplicate_id_grace_period_frames": 120,
+    "spatial_grid_size": 50,
+    "spatial_distance_threshold": 100,
+    "spatial_time_window_frames": 30
+  },
+  "riding_detection": {
+    "motorcycle_overlap_iou": 0.25,
+    "rider_zones": [
+      {
+        "name": "entrance_area",
+        "points": [
+          [200, 160],
+          [960, 60],
+          [960, 960],
+          [200, 960]
+        ],
+        "enabled": true
+      }
+    ]
+  },
+  "suppression": {
+    "person_containment_ratio": 0.95,
+    "motorcycle_same_frame_iou": 0.5
+  },
+  "display": {
+    "line_width": 2,
+    "font_size": 0.4,
+    "walker_color": [255, 0, 0],
+    "rider_color": [0, 255, 0],
+    "motorcycle_color": [0, 165, 255]
+  },
+  "lines": [
+    {
+      "name": "Main Entrance",
+      "start": [200, 680],
+      "end": [960, 580],
+      "in_direction": "down",
+      "color": [0, 255, 255]
+    }
+  ]
+}
