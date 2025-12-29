@@ -1,0 +1,177 @@
+{
+  "_comment_video_section": "===== VIDEO INPUT CONFIGURATION =====",
+  "video": {
+    "_comment_input_source": "Input source type. Options: 'file' = video file from disk, 'device' = USB/built-in webcam, 'rtsp' = IP camera network stream",
+    "input_source": "file",
+    
+    "_comment_camera_index": "Device index for local cameras. 0 = default camera, 1 = second camera, etc. Only used when input_source='device'",
+    "camera_index": 0,
+    
+    "_comment_input_path": "Path to video file (absolute or relative). Supports mp4, avi, mov, etc. Only used when input_source='file'",
+    "input_path": "input.mp4",
+    
+    "_comment_rtsp_url": "RTSP stream URL for IP cameras. Format: rtsp://username:password@ip_address:port/stream_path. Only used when input_source='rtsp'. Example: rtsp://admin:password123@192.168.1.100:554/stream1",
+    "rtsp_url": "rtsp://username:password@192.168.1.100:554/stream",
+    
+    "_comment_standard_width": "Output video width in pixels. All frames will be resized to this width. Higher values = better quality but slower processing",
+    "standard_width": 960,
+    
+    "_comment_standard_height": "Output video height in pixels. All frames will be resized to this height. Keep aspect ratio consistent with width",
+    "standard_height": 960
+  },
+  
+  "_comment_model_section": "===== YOLO MODEL CONFIGURATION =====",
+  "model": {
+    "_comment_path": "Path to YOLO model weights file. yolo11n.pt = nano (fastest), yolo11s.pt = small, yolo11m.pt = medium, yolo11l.pt = large, yolo11x.pt = extra large (most accurate)",
+    "path": "models/yolo11x.pt",
+    
+    "_comment_conf_threshold": "Confidence threshold (0.0-1.0). Detections with confidence below this value are ignored. Lower = more detections but more false positives. Recommended: 0.2-0.5",
+    "conf_threshold": 0.2,
+    
+    "_comment_iou_threshold": "IoU (Intersection over Union) threshold for Non-Maximum Suppression (0.0-1.0). Higher values allow more overlapping boxes. Recommended: 0.5-0.7",
+    "iou_threshold": 0.7,
+    
+    "_comment_tracker": "Tracking algorithm configuration file. 'bytetrack.yaml' = ByteTrack algorithm (recommended), 'botsort.yaml' = BoT-SORT algorithm",
+    "tracker": "bytetrack.yaml",
+    
+    "_comment_max_detections": "Maximum number of objects to detect per frame. Higher values = more CPU/GPU usage. Recommended: 50-300 depending on scene complexity",
+    "max_detections": 50
+  },
+  
+  "_comment_tracking_section": "===== OBJECT TRACKING CONFIGURATION =====",
+  "tracking": {
+    "_comment_max_missing_frames": "Number of frames an object can be missing before its ID is removed. Higher = more persistent tracking but slower cleanup. Recommended: 30-90 frames",
+    "max_missing_frames": 60,
+    
+    "_comment_person_iou_overlap_threshold": "IoU threshold (0.0-1.0) to detect duplicate person IDs. When a new person box overlaps with a recently disappeared person above this threshold, it's considered the same person. Higher = stricter matching",
+    "person_iou_overlap_threshold": 0.5,
+    
+    "_comment_motorcycle_iou_overlap_threshold": "IoU threshold (0.0-1.0) for detecting duplicate motorcycle IDs. Works same as person threshold but for motorcycles",
+    "motorcycle_iou_overlap_threshold": 0.5,
+    
+    "_comment_duplicate_id_grace_period_frames": "Grace period in frames for cross-frame duplicate detection. After an ID disappears, the system checks for duplicates for this many additional frames. Higher = better duplicate prevention but more memory usage",
+    "duplicate_id_grace_period_frames": 120, 
+    
+    "_comment_spatial_grid_size": "Size of spatial grid cells in pixels for position-based duplicate detection. The frame is divided into a grid of this size. Smaller = more precise but more memory usage. Recommended: 30-100",
+    "spatial_grid_size": 50,
+    
+    "_comment_spatial_distance_threshold": "Distance threshold in pixels for spatial duplicate detection. Objects within this distance in the grid are checked for duplicates. Higher = more aggressive deduplication",
+    "spatial_distance_threshold": 100,
+    
+    "_comment_spatial_time_window_frames": "Time window in frames for spatial tracking. Objects are tracked in the spatial grid for this duration. Higher = longer spatial memory but more memory usage",
+    "spatial_time_window_frames": 30
+  },
+  
+  "_comment_riding_detection_section": "===== RIDER DETECTION CONFIGURATION =====",
+  "riding_detection": {
+    "_comment_motorcycle_overlap_iou": "Minimum IoU overlap (0.0-1.0) between person and motorcycle to consider the person as riding. Lower = more sensitive detection but more false positives. Recommended: 0.15-0.35",
+    "motorcycle_overlap_iou": 0.25
+  },
+  
+  "_comment_age_detection_section": "===== AGE DETECTION CONFIGURATION =====",
+  "age_detection": {
+    "_comment_upper_zone_height_threshold": "Maximum bounding box height (in pixels) to consider a person as a child in the upper zone. Boxes shorter than this in the upper_entrance zone are child candidates. Recommended: 80-120 pixels",
+    "upper_zone_height_threshold": 100,
+    
+    "_comment_lower_zone_height_threshold": "Maximum bounding box height (in pixels) to consider a person as a child in the lower zone. Boxes shorter than this in the lower_entrance zone are child candidates. Lower zone needs higher threshold due to perspective. Recommended: 120-180 pixels",
+    "lower_zone_height_threshold": 150,
+    
+    "_comment_confirmation_frames": "Number of consecutive frames a person must have a small box height to be permanently labeled as a child. This prevents false positives from temporary occlusions. Recommended: 20-40 frames",
+    "confirmation_frames": 30
+  },
+  
+  "_comment_zones_section": "===== ZONES CONFIGURATION =====",
+  "_comment_zones_array": "Array of polygon zones with different purposes. Each zone can have a different type to trigger different behaviors",
+  "zones": [
+    {
+      "_comment_name": "Name/label for this zone. Displayed on video overlay",
+      "name": "entrance_area",
+      
+      "_comment_type": "Zone type determines its function. Options: 'rider_detection' = detect motorcycle riders, 'age_detection' = classify children vs adults, 'counting' = count objects, 'restricted' = restricted area monitoring, 'monitoring' = general monitoring area",
+      "type": "rider_detection",
+      
+      "_comment_points": "Array of [x, y] coordinates defining the polygon vertices. Points should be in clockwise or counter-clockwise order. Minimum 3 points required. Coordinates are in pixels relative to standard_width x standard_height",
+      "points": [
+        [200, 160],
+        [960, 60],
+        [960, 960],
+        [200, 960]
+      ],
+      
+      "_comment_enabled": "Enable/disable this zone. Set to false to temporarily disable without deleting the zone configuration",
+      "enabled": true
+    },
+    {
+      "_comment_age_zone_upper": "Upper half zone for age detection. People with small bounding boxes in this zone are classified as children after confirmation period",
+      "name": "upper_entrance",
+      "type": "age_detection",
+      "points": [
+        [200, 160],
+        [960, 60],
+        [960, 510],
+        [200, 560]
+      ],
+      "enabled": true
+    },
+    {
+      "_comment_age_zone_lower": "Lower half zone for age detection. Provides additional coverage for consistent age classification throughout the entrance",
+      "name": "lower_entrance",
+      "type": "age_detection",
+      "points": [
+        [200, 560],
+        [960, 510],
+        [960, 960],
+        [200, 960]
+      ],
+      "enabled": true
+    }
+  ],
+  
+  "_comment_suppression_section": "===== DUPLICATE SUPPRESSION CONFIGURATION =====",
+  "suppression": {
+    "_comment_person_containment_ratio": "Ratio (0.0-1.0) for person containment suppression. If one person box is contained within another above this ratio, the smaller is suppressed. Not currently used in code but available for future implementation",
+    "person_containment_ratio": 0.95,
+    
+    "_comment_motorcycle_same_frame_iou": "IoU threshold (0.0-1.0) for suppressing duplicate motorcycles in the same frame. When two motorcycle boxes overlap above this threshold, only the one with higher confidence is kept. Recommended: 0.3-0.7",
+    "motorcycle_same_frame_iou": 0.5
+  },
+  
+  "_comment_display_section": "===== VISUAL DISPLAY CONFIGURATION =====",
+  "display": {
+    "_comment_line_width": "Thickness of bounding box lines in pixels. Higher = thicker boxes, more visible but may obscure details. Recommended: 1-3",
+    "line_width": 2,
+    
+    "_comment_font_size": "Font size for text labels (relative scale). Higher = larger text. Recommended: 0.3-0.6",
+    "font_size": 0.4,
+    
+    "_comment_walker_color": "RGB color [R, G, B] for pedestrian walkers (non-riders). Values 0-255. Default [255, 0, 0] = blue in OpenCV BGR format",
+    "walker_color": [255, 0, 0],
+    
+    "_comment_rider_color": "RGB color [R, G, B] for motorcycle riders. Values 0-255. Default [0, 255, 0] = green in OpenCV BGR format",
+    "rider_color": [0, 255, 0],
+    
+    "_comment_motorcycle_color": "RGB color [R, G, B] for motorcycles. Values 0-255. Default [0, 165, 255] = orange in OpenCV BGR format",
+    "motorcycle_color": [0, 165, 255]
+  },
+  
+  "_comment_lines_section": "===== COUNTING LINES CONFIGURATION =====",
+  "_comment_lines_array": "Array of counting lines. Each line counts objects crossing it in both directions. Multiple lines can be defined for different locations",
+  "lines": [
+    {
+      "_comment_name": "Name/label for this counting line. Displayed in video overlay and statistics output",
+      "name": "Main Entrance",
+      
+      "_comment_start": "[x, y] coordinates for line start point in pixels. Coordinates relative to standard_width x standard_height",
+      "start": [200, 680],
+      
+      "_comment_end": "[x, y] coordinates for line end point in pixels. The line is drawn from start to end",
+      "end": [960, 580],
+      
+      "_comment_in_direction": "Direction considered as 'in' for counting. Options: 'down' = top to bottom, 'up' = bottom to top, 'left' = right to left, 'right' = left to right. The opposite direction is counted as 'out'",
+      "in_direction": "down",
+      
+      "_comment_color": "RGB color [R, G, B] for the line visualization. Values 0-255. Default [0, 255, 255] = yellow in OpenCV BGR format",
+      "color": [0, 255, 255]
+    }
+  ]
+}

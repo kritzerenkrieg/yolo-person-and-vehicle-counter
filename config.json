@@ -1,15 +1,17 @@
 {
   "video": {
+    "input_source": "file",
+    "camera_index": 0,
     "input_path": "input.mp4",
-    "output_fps": 30,
+    "rtsp_url": "rtsp://username:password@ip:port/path",
     "standard_width": 960,
     "standard_height": 960
   },
   "model": {
     "path": "models/yolo11x.pt",
-    "conf_threshold": 0.2,
+    "conf_threshold": 0.25,
     "iou_threshold": 0.7,
-    "tracker": "bytetrack.yaml",
+    "tracker": "botsort.yaml",
     "max_detections": 50
   },
   "tracking": {
@@ -22,20 +24,37 @@
     "spatial_time_window_frames": 30
   },
   "riding_detection": {
-    "motorcycle_overlap_iou": 0.25,
-    "rider_zones": [
-      {
-        "name": "entrance_area",
-        "points": [
-          [200, 160],
-          [960, 60],
-          [960, 960],
-          [200, 960]
-        ],
-        "enabled": true
-      }
-    ]
+    "motorcycle_overlap_iou": 0.25
   },
+  "age_detection": {
+    "height_threshold": 275,
+    "confirmation_frames": 10,
+    "tracking_frames_after_exit": 30
+  },
+  "zones": [
+    {
+      "name": "entrance_area",
+      "type": "rider_detection",
+      "points": [
+        [200, 160],
+        [960, 60],
+        [960, 960],
+        [200, 960]
+      ],
+      "enabled": true
+    },
+    {
+      "name": "upper_entrance",
+      "type": "age_detection",
+      "points": [
+        [200, 200],
+        [960, 200],
+        [960, 960],
+        [200, 960]
+      ],
+      "enabled": true
+    }
+  ],
   "suppression": {
     "person_containment_ratio": 0.95,
     "motorcycle_same_frame_iou": 0.5
